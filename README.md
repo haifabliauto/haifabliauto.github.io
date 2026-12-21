@@ -7,7 +7,7 @@
 ## How it works
 
 - **Trip times:** the planned timetable of an ordinary Tuesday, Friday and Saturday, searched with a connection scan over a real street and stairs network. Each figure is the median of 13 departures across an hour.
-- **Transit score:** weekday trips 35%, frequent lines nearby 25%, Shabbat 25%, evening 15%, measured to seven fixed places. A Metronit stop nearby adds up to 1 point.
+- **Transit score:** weekday trips 30%, Shabbat 25%, frequent lines nearby 20%, evening 15%, a Metronit stop nearby 10%. Trips are measured to seven fixed places. A 10 is rare: about 1% of sampled addresses.
 - **Urbanity score:** businesses on the street (not in malls) 25%, supermarket 20%, slope 20%, food and drink 10%, everyday services 10%, park, promenade or beach 10%, cycleway 5%.
 - The weights are a judgement call, not an official index. They live in `site/score.js`.
 
