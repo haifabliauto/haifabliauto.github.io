@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>חיפה בלי אוטו</title>
+<meta name="claude:search" content="Haifa car-free living checker, in Hebrew. Each address gets two 1 to 10 scores, for public transport and for walkable urban life, with short explanations, plus door-to-door times, nearby lines and Shabbat service on a street map coloured by travel time. Saved addresses can be compared side by side. A full-screen map with a floating panel. Similar to an isochrone or walk score map.">
+<meta name="description" content="ציון תחב״צ וציון אורבניות לכל כתובת בחיפה: זמני נסיעה, קווים, שבת, סופר, בתי קפה ושיפועים.">
+<meta property="og:title" content="חיפה בלי אוטו">
+<meta property="og:description" content="איך נראה היום-יום בלי אוטו מכל כתובת בחיפה?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b2bb5'/%3E%3Cpath d='M16 26c-1-5-8-8-8-13a8 8 0 0 1 16 0c0 5-7 8-8 13z' fill='white'/%3E%3Ccircle cx='16' cy='13' r='3' fill='%235b2bb5'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1e);--group:light-dark(#f2f2f7,#000);--glass:light-dark(#f2f2f7e0,#161618d9);--ink:light-dark(#000,#fff);--mute:light-dark(#636368,#a1a1a8);--line:light-dark(#3c3c4326,#54545880);--fill:light-dark(#7676801f,#7676803d);--seg:light-dark(#fff,#636366);--tint:light-dark(#0066d6,#4da3ff);--btn:#0071e3;
+--water:light-dark(#a9d6ee,#12303f);--land:light-dark(#f6f4ee,#1d2022);
+--t0:light-dark(#5b2bb5,#ffe07a);--t1:light-dark(#c2268f,#ff9f45);--t2:light-dark(#f2683c,#ff5470);--t3:light-dark(#eeb42f,#a24cc8);--t4:light-dark(#c9ccd1,#41464b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--group);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Hebrew","SF Pro Text",system-ui,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1{font-size:34px;line-height:1.1;font-weight:700;margin:0 0 4px}h2{font-size:22px;line-height:1.2;font-weight:700;margin:32px 4px 4px}p{margin:0 4px 12px}
+.mute{color:var(--mute);font-size:15px}
+button,input{font:inherit;color:inherit}button{min-height:44px;border:0;background:none;cursor:pointer;padding:8px 14px}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.map{position:sticky;top:0;height:56vh;background:var(--land)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.zoom,.key{position:absolute;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 2px 14px #0000002e}
+.zoom{top:14px;left:14px;border-radius:22px;display:grid;overflow:hidden}.zoom button{width:44px;padding:0;font-size:24px;color:var(--tint)}.zoom button+button{border-top:1px solid var(--line)}
+.key{bottom:38px;left:14px;right:14px;max-width:380px;border-radius:16px;padding:9px 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:13px;text-align:center}.key span::before{content:"";display:block;height:6px;border-radius:3px;background:var(--c);margin-bottom:4px}
+.sheet{position:relative;z-index:2;margin-top:-24px;padding:10px max(16px,calc(50vw - 320px)) 40px;border-radius:26px 26px 0 0;background:var(--group);box-shadow:0 -4px 24px #00000026}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--mute);opacity:.45;margin:0 auto 14px}
+.find{position:relative}.find input{width:100%;height:48px;border:0;border-radius:14px;padding:0 16px;background:var(--fill)}.find input::placeholder{color:var(--mute);opacity:1}
+.find ul{position:absolute;inset:100% 0 auto;z-index:9;margin:6px 0 0;padding:6px;list-style:none;background:var(--bg);border-radius:16px;box-shadow:0 8px 40px #0000004d;max-height:320px;overflow:auto}
+.find li{padding:10px 12px;border-radius:10px;cursor:pointer}.find li[aria-selected=true],.find li:hover{background:var(--fill)}.find li small{color:var(--mute);font-size:15px}
+#save{width:100%;min-height:50px;margin-top:10px;border-radius:25px;background:var(--btn);color:#fff;font-weight:600}#save[disabled]{background:var(--fill);color:var(--mute);cursor:default}
+#note{margin:10px 4px 0;font-size:15px;color:var(--mute)}
+#old{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:light-dark(#fff1c9,#4a3a10);font-size:15px}
+.per{display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:12px;padding:3px;margin:0 0 12px}.per button{padding:5px 2px;font-size:14px;line-height:1.25;border-radius:9px}.per b{display:block;font-weight:600;font-size:15px}.per [aria-pressed=true]{background:var(--seg);box-shadow:0 2px 6px #0000001f}
+.card,#dests,#lines{background:var(--bg);border-radius:18px;overflow:hidden}
+.d+.d{border-top:1px solid var(--line)}.d summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:baseline}.d summary::-webkit-details-marker{display:none}.d summary:focus-visible{outline-offset:-3px}
+.d summary>b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--fill)}.bar i{display:block;height:100%;border-radius:3px}
+.d .x{padding:0 16px 10px;font-size:15px}.d .x p{margin:4px 0 8px}.d ol{margin:0 0 4px;padding-inline-start:20px}.d li{margin-bottom:6px}.d .rm{color:light-dark(#c9201a,#ff6961);padding:4px 0}
+#dests>p{margin:0;padding:16px}#adddest{margin-top:12px}
+.score{margin-top:14px;padding:16px}.score h2{margin:0 0 6px;font-size:17px;color:var(--tint)}.score h3{margin:0;font-size:20px;line-height:1.2}.big{display:flex;align-items:center;gap:14px}.num{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.big span{color:var(--mute);font-size:15px}.score p{margin:12px 0;font-size:16px}.score dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0}.score dl div:first-child:nth-last-child(odd){grid-column:1/-1}.score dl div{display:flex;flex-direction:column}.score dt{font-size:13px;color:var(--mute)}.score dd{margin:0;font-size:15px;font-weight:600;flex:1;display:flex;flex-direction:column;justify-content:space-between}.score dd i{display:block;height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:5px}.score dd i::before{content:"";display:block;height:100%;width:var(--w);background:var(--tint);border-radius:3px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}.facts div{background:var(--bg);border-radius:18px;padding:14px 16px}.facts strong{display:block;font-size:32px;line-height:1.15;font-weight:700}.facts span{font-size:15px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}th{font-weight:400;text-align:start}.no{color:var(--mute)}
+#lines,#lines tbody{display:block}#lines thead{display:none}#lines tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 10px;padding:13px 16px}#lines tr+tr{border-top:1px solid var(--line)}#lines td,#lines th{padding:0}#lines tr>:first-child{grid-column:1/-1;font-weight:600}#lines .mute{font-weight:400}#lines td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}
+.ln{display:inline-block;min-width:46px;text-align:center;border-radius:8px;padding:1px 9px;font-weight:700;background:var(--btn);color:#fff}
+#more{width:100%;color:var(--tint);margin-top:6px}
+.scroll{overflow-x:auto}.scroll:has(tr){padding:4px 10px}#cmp th,#cmp td{padding:10px 6px;font-size:15px;vertical-align:top}#cmp tr+tr>*,#cmp tbody tr>*{border-top:1px solid var(--line)}#cmp thead th{font-weight:600;min-width:72px;overflow-wrap:anywhere}#cmp button{padding:0;color:var(--tint);font-size:15px;font-weight:400}td.win{font-weight:700;color:var(--tint)}
+.about{padding:14px 16px;font-size:15px}.about ul{margin:0 0 12px;padding-inline-start:18px}.about li{margin-bottom:8px}.about p{margin:0;color:var(--mute)}.about a{color:var(--tint)}
+@media(min-width:821px){.map{position:fixed;inset:0;height:auto}.key{bottom:20px;left:20px;right:auto;width:380px}.zoom{top:20px;left:20px}.sheet{position:fixed;inset:16px 16px 16px auto;width:410px;margin:0;padding:22px 18px 28px;border-radius:28px;overflow-y:auto;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 8px 40px #0000003d}.sheet::before{display:none}}
+@media(prefers-reduced-transparency:reduce){.sheet,.zoom,.key{background:var(--group)}}
+</style></head><body>
+<div class="map"><canvas id="map" role="img" aria-label="מפת רחובות חיפה, צבועה לפי זמן הגעה מהכתובת"></canvas><div class="zoom"><button id="zi" aria-label="הגדלת המפה">+</button><button id="zo" aria-label="הקטנת המפה">−</button></div>
+<div class="key"><span style="--c:var(--t0)">עד 15 דק׳</span><span style="--c:var(--t1)">עד 30</span><span style="--c:var(--t2)">עד 45</span><span style="--c:var(--t3)">עד שעה</span><span style="--c:var(--t4)">יותר</span></div></div>
+<main class="sheet"><h1>חיפה בלי אוטו</h1><p class="mute">איך נראה היום-יום מכל כתובת, ברגל ובתחבורה ציבורית. אפשר לחפש כתובת או ללחוץ על המפה.</p>
+<div class="find"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="ql" aria-label="כתובת לבדיקה" placeholder="רחוב ומספר, למשל מסדה 22" autocomplete="off"><ul id="ql" role="listbox" hidden></ul></div><button id="save">שמירה להשוואה</button><p id="old" role="alert" hidden></p><p id="note" role="status">טוען לוחות זמנים…</p>
+<section class="card score" id="score" aria-label="ציון תחב״צ"></section>
+<section class="card score" id="urb" aria-label="ציון אורבניות"></section>
+<h2>כמה זמן לוקח להגיע</h2><p class="mute">מדלת לדלת, כולל הליכה והמתנה. לחיצה על יעד מציגה מסלול לדוגמה.</p><div class="per" id="per" role="group" aria-label="מתי יוצאים"></div><div id="dests"></div>
+<div id="adddest"><div class="find"><input id="q2" type="text" role="combobox" aria-expanded="false" aria-controls="ql2" aria-label="הוספת יעד" placeholder="הוספת יעד: עבודה, משפחה, רחוב או תחנה" autocomplete="off"><ul id="ql2" role="listbox" hidden></ul></div></div>
+<div class="facts" id="facts"></div>
+<h2>הקווים ליד הבית</h2><p class="mute">תחנות עד 10 דקות הליכה. ״ביום חול״ היא התדירות בין 7:00 ל-19:00, ו״אחרון בשישי״ הוא עד 17:00. ״בשבת״ הוא מספר היציאות מהתחנה בין שישי 17:00 לשבת 17:00.</p><table id="lines"><thead><tr><th>קו וכיוון</th><th>ביום חול, 7:00–19:00</th><th>אחרון ביום חול</th><th>אחרון בשישי עד 17:00</th><th>בשבת</th></tr></thead><tbody></tbody></table><button id="more" hidden></button>
+<h2>השוואה בין כתובות</h2><p class="mute" id="cmph"></p><div class="scroll card"><table id="cmp"></table></div>
+<h2>מה חשוב לדעת</h2><div class="card about"><ul>
+<li id="dates">הזמנים מבוססים על לוח הזמנים המתוכנן של משרד התחבורה. האיחורים והביטולים בפועל לא נכללים.</li>
+<li>הזמן המוצג הוא חציון של 13 יציאות לאורך שעה, אחת כל 5 דקות.</li>
+<li><b>ציון תחב״צ</b> משקלל ארבעה דברים: זמני נסיעה בבוקר יום חול (35%), קווים תדירים ליד הבית (25%), שבת (25%) וזמני נסיעה בערב (15%). הזמנים נמדדים לשבעה יעדים קבועים בעיר, כדי שאפשר יהיה להשוות בין כתובות. תחנת מטרונית קרובה מוסיפה בונוס: נקודה שלמה עד 5 דקות הליכה, ופחות ככל שמתרחקים, עד 10 דקות.</li>
+<li><b>ציון אורבניות</b> משקלל שבעה דברים: רחוב חי (25%), הליכה לסופר (20%), שיפוע (20%), אוכל ובילוי עד 10 דקות הליכה (10%), שירותים קרובים (10%), פארק, טיילת או חוף (10%) ושביל אופניים (5%). ״רחוב חי״ הוא מספר החנויות ובתי העסק עד 10 דקות הליכה, בלי אלה שבתוך קניון או מתחם מסחרי גדול. מרכז שכונתי קטן שהחנויות שלו לא מופיעות במפה נספר כחמישה עסקים, וזו הערכה. סוגי השירותים: בית מרקחת, מרפאה, בנק או דואר, מאפייה, קצבייה או ירקן, בית ספר או גן, ספרייה או מרכז קהילתי.</li>
+<li>השיפוע הוא הפרש הגובה הממוצע מהבית אחרי כ-6 דקות הליכה, לפי נתוני גובה בדיוק של כ-30 מטר.</li>
+<li>המקומות מגיעים מ-OpenStreetMap, שמתנדבים מעדכנים. ייתכן שחסרים בה עסקים או שמופיעים עסקים שנסגרו.</li>
+<li>המשקלים בשני הציונים הם בחירה שלנו, לא מדד רשמי. ההשוואה לעיר מבוססת על מדגם של 400 כתובות.</li>
+<li>ההליכה מחושבת לפי רחובות ומדרגות במפה, אבל בזמני הנסיעה עדיין בלי שיפועים. בעלייה תלולה היא תיקח יותר זמן.</li>
+<li>יום החול הוא יום שלישי. בלילות סוף שבוע ייתכנו קווי לילה נוספים.</li>
+<li>מחושבים רק מסלולים בתוך חיפה, נשר, טירת כרמל והקריות הקרובות. מוניות שירות לא תמיד מופיעות בנתונים.</li>
+<li>הכתובות ששמורות כאן נשארות בדפדפן הזה בלבד.</li></ul>
+<p>נתונים: משרד התחבורה (GTFS), מפה וכתובות: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, גבהים: SRTM ‏(NASA/USGS). לא אתר רשמי.</p></div></main>
+<script src="data.js"></script><script src="engine.js"></script><script src="places.js"></script><script src="urban.js"></script><script src="score.js"></script><script src="app.js"></script></body></html>
