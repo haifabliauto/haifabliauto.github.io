@@ -7,12 +7,13 @@
 ## How it works
 
 - **Trip times:** the planned timetable of an ordinary Tuesday, Friday and Saturday, searched with a connection scan over a real street and stairs network. Each figure is the median of 13 departures across an hour.
-- **Transit score:** weekday trips 30%, Shabbat 25%, frequent lines nearby 20%, evening 15%, a Metronit stop nearby 10%. Trips are measured to seven fixed places. A 10 is rare: about 1% of sampled addresses.
-- **Urbanity score:** businesses on the street (not in malls) 25%, supermarket 20%, slope 20%, food and drink 10%, everyday services 10%, park, promenade or beach 10%, cycleway 5%.
+- **Transit score:** weekday trips 30%, Shabbat 25%, frequent lines nearby 25%, evening 15%, a Metronit stop nearby 5%. Trips are measured to seven fixed places. A 10 is rare: about 1% of sampled addresses.
+- **Urbanity score:** businesses on the street (not in malls) 25%, supermarket 15%, small grocery 5%, slope 20%, food and drink 10%, everyday services 10%, park, promenade or beach 10%, cycleway 5%.
 - The weights are a judgement call, not an official index. They live in `site/score.js`.
 
 ## Limits
 
+- Only known chains and shops of 400 m² or more count as supermarkets. Everything else sold as one on the map counts as a grocery.
 - A small neighbourhood centre whose shops are not on the map counts as five businesses. That is an estimate.
 - Planned times only: no delays or cancellations.
 - Trip times ignore slopes. Only the urbanity score uses them.
@@ -39,6 +40,7 @@ If the new timetable looks wrong, the refresh stops and the old one stays online
 - `scripts/refresh.py`: weekly timetable update; `filter.py` and `build.py` do the work
 - `scripts/urban.py`, `score.py`, `calib*.js`: places, heights and score scales, run by hand when the map data changes
 - `scripts/verify*.py`, `dump.js`: compare the site's results with a separate calculation
+- `data/fixes.json`: places missing from the map, added by hand
 - `data/osm/`: OpenStreetMap extracts from December 2026
 
 ## Data

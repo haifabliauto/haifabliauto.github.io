@@ -29,14 +29,24 @@ for s in D['stops']:
     if s[5] in('17300','17306','41511','42659'): print('height',s[0],round(height(s[1],s[2])),'m')
 KIND={**dict.fromkeys(['cafe','restaurant','bar','pub','fast_food','ice_cream'],'f'),'pharmacy':'p','clinic':'c','doctors':'c','post_office':'b','bank':'b','library':'l','community_centre':'l','school':'e','kindergarten':'e','marketplace':'g'}
 SHOP={'supermarket':'s','convenience':'m','greengrocer':'g','bakery':'g','butcher':'g','deli':'g'}
+# the map calls many small groceries supermarkets: only known chains and buildings of 400 square metres or more count as one here
+CHAIN=re.compile(r"שופרסל|שופרשל|shufersal|יש בשכונה|רמי לוי|אושר עד|victory|ויקטורי|מגה ב|carrefour|קרפור|טיב טעם|סטופמרקט|יינות ביתן|קשת טעמים|קואופ|am:pm|מחסני|махсаней|דבאח|רוסמן מרקט",re.I)
+OTHER=re.compile('ניצת הדובדבן|טאיו|שוק פירות')
+def grocer(name,P):
+    if OTHER.search(name): return 'g'
+    a=abs(sum(p[0]*q[1]-q[0]*p[1] for p,q in zip(P,P[1:]+P[:1])))/2 if len(P)>3 else 0
+    if CHAIN.search(name) or a>=400: return 's'
+    small.append(name or '-'); return 'm'
+small=[]
 poi=[];green=set();bike=set();seen=set();skipped=[]
-for e in json.load(gzip.open(O+'/poi.json.gz'))['elements']:
+for e in json.load(gzip.open(O+'/poi.json.gz'))['elements']+json.load(open('data/fixes.json')):
     t=e['tags']; nm=t.get('name:he') or t.get('name') or ''
     if 'סגור' in nm or t.get('access') in('private','no') or t.get('garden:type') in('private','residential') or t.get('disused')=='yes': continue
     g=e.get('geometry') or [q for m in e.get('members',[]) for q in m.get('geometry',[])] or [e]
     P=[xy(q['lat'],q['lon']) for q in g if q and 'lat' in q]
-    if not P: skipped.append((e['type'],nm)); continue
+    if not P: skipped.append((e.get('type'),nm)); continue
     k=KIND.get(t.get('amenity')) or SHOP.get(t.get('shop'))
+    if k=='s': k=grocer(nm,P)
     if k:
         x=sum(p[0] for p in P)/len(P); y=sum(p[1] for p in P)/len(P); d,n=near(x,y)
         if n>=0 and d<200 and (k,nm,round(x/40),round(y/40)) not in seen: seen.add((k,nm,round(x/40),round(y/40))); poi.append([k,nm,n,round(d),1 if t.get('amenity') in('bar','pub') else 0])
@@ -51,7 +61,7 @@ for e in json.load(gzip.open(O+'/poi.json.gz'))['elements']:
         for p in dense:
             d,n=near(*p)
             if d<40: tgt.add(n)
-print('skipped',skipped);print(collections.Counter(p[0] for p in poi),'green nodes',len(green),'bike nodes',len(bike))
+print('counted as groceries',sorted(small)); print('skipped',skipped);print(collections.Counter(p[0] for p in poi),'green nodes',len(green),'bike nodes',len(bike))
 # businesses on the street itself: every shop, cafe, bank and so on that is not inside a mall or a retail complex
 def inside(p,g):
     c=False
@@ -61,7 +71,7 @@ def inside(p,g):
 area=lambda g:abs(sum(x*v-u*y for (x,y),(u,v) in zip(g,g[1:]+g[:1])))/2
 BIG=6000; CENTRE=5   # square metres; a small neighbourhood centre with few shops on the map counts as this many businesses
 zones=[];biz={};centres=[]
-for e in json.load(gzip.open(O+'/street.json.gz'))['elements']:
+for e in json.load(gzip.open(O+'/street.json.gz'))['elements']+json.load(open('data/fixes.json')):
     t=e['tags']; g=[xy(q['lat'],q['lon']) for q in(e.get('geometry') or [e]) if q and 'lat' in q]
     if not g and e.get('bounds'): b=e['bounds']; g=[xy(b[i],b[j]) for i,j in(('minlat','minlon'),('minlat','maxlon'),('maxlat','maxlon'),('maxlat','minlon'))]
     if not g: continue

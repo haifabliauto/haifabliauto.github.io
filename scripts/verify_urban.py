@@ -13,8 +13,9 @@ for r in R[::10]:
         for v,w in G[u]:
             if c+w<=45 and c+w<d.get(v,99): d[v]=c+w; heapq.heappush(h,(c+w,v))
     food=sum(q[0]=='f' and d.get(q[2],99)+q[3]/75<=10 for q in U['poi']); b=[abs(el[i]-el[n])/10 for i,c in d.items() if 5<=c<=7]; cl=sum(b)/len(b) if b else 0; gr=min([d.get(i,60) for i in U['green']])
-    ok=food==r['food'] and abs(cl-r['climb'])<.3 and abs(gr-r['green'])<.05; bad+=not ok
-    if not ok: print(r['n'],food,r['food'],cl,r['climb'],gr,r['green'])
+    near=lambda K:min([d.get(q[2],99)+q[3]/75+abs(el[q[2]]-el[n])/100 for q in U['poi'] if q[0]==K and d.get(q[2],99)+q[3]/75<=30],default=30); su=near('s'); mi=min(su,near('m'))
+    ok=abs(su-r['super'])<.05 and abs(mi-r['mini'])<.05 and food==r['food'] and abs(cl-r['climb'])<.3 and abs(gr-r['green'])<.05; bad+=not ok
+    if not ok: print(r['n'],su,r['super'],mi,r['mini'],food,r['food'],cl,r['climb'],gr,r['green'])
 print('checked',len(R[::10]),'bad',bad)
 for a in D['addr']:
     if a[0]=='יפה נוף': print(a[1],a[2:4],a[4])
