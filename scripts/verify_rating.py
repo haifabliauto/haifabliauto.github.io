@@ -37,7 +37,8 @@ for r in R:
     N=collections.defaultdict(list)
     for k,_,q,o in P['poi']: N[k].append(d.get(q,99)+o/80)
     N['park']=[min(d.get(q,99) for q in P['green'])]
-    ws=sum(w*curve(m) for k,ws_ in W.items() for w,m in zip(ws_,sorted(N[k])))/15*100
+    top=lambda k:curve(min(N[k],default=99))
+    ws=(3*max(top('g'),top('m')/2)+sum(w*curve(m) for k,ws_ in W.items() if k!='g' for w,m in zip(ws_,sorted(N[k]))))/15*100
     ok=abs(ai-r['ai'])<.05 and abs(ws-r['walk'])<.1; bad+=not ok
     if not ok: print(r['name'],round(ai,2),round(r['ai'],2),round(ws,2),round(r['walk'],2))
 print('checked',len(R),'bad',bad)

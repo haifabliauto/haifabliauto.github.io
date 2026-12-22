@@ -74,7 +74,7 @@ function drawWalk(p) {
   if (good.length) T.push(`קרובים לבית: ${list(good.map(name))}.`); if (bad.length) T.push(`רחוקים או חסרים: ${list(bad.map(name))}.`);
   if (s.nFlat > s.n) T.push(`בלי השיפועים הציון היה ${s.nFlat}.`);
   const text = k => { const L = s.near[k]; if (!L) return 'לא נמצא'; const c = MANY.includes(k) ? L.filter(q => q.min <= 10).length : 0; return c > 1 ? `${c} מקומות` : mins(L[0].min); };
-  card('urb', 'ציון אורבניות', s, level(WALK, s.n), T, [...K.map(k => row(TYPES[k][0], text(k), s.parts[k])), row('מכולת (לא בציון)', s.near.m ? mins(s.near.m[0].min) : 'לא נמצא')]);
+  card('urb', 'ציון אורבניות', s, level(WALK, s.n), T, [row('סופר', text('g'), s.shop.g * 10), row('מכולת, כחצי סופר', text('m'), s.shop.m * 10), ...K.slice(1).map(k => row(TYPES[k][0], text(k), s.parts[k]))]);
 }
 
 // ---- panels

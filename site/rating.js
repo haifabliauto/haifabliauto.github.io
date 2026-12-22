@@ -43,9 +43,10 @@ function makeRating(D, P, E) {
     const near = {}; for (const [k, name, node, off] of P.poi) { const min = w[node] + off / SPEED; if (min < 30) (near[k] ??= []).push({ name, min, up: (el[node]) / 10 }); }
     const park = P.green.reduce((m, n) => Math.min(m, w[n]), INF); if (park < 30) near.park = [{ name: '', min: park }];
     for (const k in near) near[k].sort((a, b) => a.min - b.min);
-    const parts = {}; let score = 0;
-    for (const k in TYPES) { const W = TYPES[k], got = W.reduce((t, x, i) => t + (near[k]?.[i] ? x * share(near[k][i].min) : 0), 0); parts[k] = got / W.reduce((a, x) => a + x) * 10; score += got; }
-    return { score: score / 15 * 100, parts, near };
+    // our one change to the method: a small grocery is worth up to half a supermarket, and the better of the two counts
+    const shop = { g: share(near.g?.[0].min ?? 99), m: share(near.m?.[0].min ?? 99) / 2 }, parts = {}; let score = 0;
+    for (const k in TYPES) { const W = TYPES[k], got = k === 'g' ? 3 * Math.max(shop.g, shop.m) : W.reduce((t, x, i) => t + (near[k]?.[i] ? x * share(near[k][i].min) : 0), 0); parts[k] = got / W.reduce((a, x) => a + x) * 10; score += got; }
+    return { score: score / 15 * 100, parts, near, shop };
   }
 
   const ten = v => Math.max(1, Math.min(10, Math.round(v / 10)));
