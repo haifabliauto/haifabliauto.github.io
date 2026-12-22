@@ -32,7 +32,8 @@ for r in R:
     for i,s in enumerate(D['stops']):
         w=d.get(s[3],99)+s[4]/80
         for (mode,k),n_ in ride[i].items():
-            if w<=(8 if mode=='bus' else 12): e=30/(w+30/(n_ if mode=='bus' else n_/2)+(2 if mode=='bus' else .75)); best[mode][k]=max(best[mode].get(k,0),e)
+            lo,hi=(6,10) if mode=='bus' else (9,15)
+            if w<hi: e=(1 if w<=lo else (hi-w)/(hi-lo))*30/(w+30/(n_ if mode=='bus' else n_/2)+(2 if mode=='bus' else .75)); best[mode][k]=max(best[mode].get(k,0),e)
     ai=sum(max(v.values())/2+sum(v.values())/2 for v in best.values())
     N=collections.defaultdict(list)
     for k,_,q,o in P['poi']: N[k].append(d.get(q,99)+o/80)

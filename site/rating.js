@@ -11,18 +11,19 @@ function makeRating(D, P, E) {
   const HILLS = legs(true), PLAIN = legs(false), reach = (p, cost) => E.walk([[p.node, p.off / SPEED]], 30, cost);
 
   // ---- PTAL
-  // mode: [furthest walk in minutes, extra waiting for unreliability]. The Metronit is a bus here: the UN's 11.2.1 definition groups bus rapid transit with buses.
+  // Our one change to PTAL: its walking limit is a cliff, so here a stop counts in full up to 3/4 of the limit and fades to nothing at 5/4 of it.
+  // mode: [walking limit in minutes, extra waiting for unreliability]. The Metronit is a bus here: the UN's 11.2.1 definition groups bus rapid transit with buses.
   const MODE = { bus: [8, 2], r: [12, .75], c: [12, .75], k: [12, .75] }, mode = l => MODE[l[1]] ? l[1] : 'bus', dep = E.departures();
   function ptal(w, day, from) {
     const best = {}; // mode > route > the stop with the best doorstep frequency
     D.stops.forEach((s, i) => {
-      const walk = w[s[3]] + s[4] / SPEED; if (walk > 12) return;
+      const walk = w[s[3]] + s[4] / SPEED; if (walk > 15) return;
       const n = new Map();
       for (const [ln, t, mask] of dep[i]) if (mask >> day & 1 && t >= from && t < from + 60) { const l = D.lines[ln], k = mode(l) === 'bus' ? l[1] + l[0] : l[1]; if (!n.has(k)) n.set(k, { l, f: 0 }); n.get(k).f++; }
       for (const [k, { l, f }] of n) {
-        const m = mode(l), [limit, extra] = MODE[m]; if (walk > limit) continue;
+        const m = mode(l), [limit, extra] = MODE[m]; const fade = Math.min(1, (limit * 1.25 - walk) / (limit * .5)); if (fade <= 0) continue;
         // buses stop on their own side of the road, so a stop is one direction; elsewhere both directions share a stop
-        const total = walk + 30 / (m === 'bus' ? f : f / 2) + extra, edf = 30 / total, R = best[m] ??= {};
+        const total = walk + 30 / (m === 'bus' ? f : f / 2) + extra, edf = 30 / total * fade, R = best[m] ??= {};
         if (!R[k] || edf > R[k].edf) R[k] = { edf, total, walk, line: l, stop: i };
       }
     });
