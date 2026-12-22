@@ -135,7 +135,7 @@ const zoom = f => { vw.k *= f; clampv(); }; $('zi').onclick = () => zoom(1.5); $
 
 // ---- how fresh the timetable is
 const day = s => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6)), he = s => day(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
-$('dates').textContent = `הזמנים מבוססים על לוח הזמנים המתוכנן של משרד התחבורה${D.feed ? ` (קובץ מ-${he(D.feed)})` : ''}, לפי שלושה ימים לדוגמה: ${D.days.map(he).join(', ')}. האיחורים והביטולים בפועל לא נכללים.`;
+$('dates').textContent = `הזמנים הם לפי הלוח המתוכנן של משרד התחבורה${D.feed ? ` מ-${he(D.feed)}` : ''}, בלי איחורים וביטולים.`;
 if (Date.now() > +day(D.until) + 864e5) { $('old').hidden = false; $('old').textContent = `לוח הזמנים כאן היה בתוקף עד ${he(D.until)}. ייתכן שקווים וזמנים השתנו מאז.`; }
 
 // ---- wiring

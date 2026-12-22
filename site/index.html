@@ -57,21 +57,15 @@ table{width:100%;border-collapse:collapse}th{font-weight:400;text-align:start}.n
 <h2>כמה זמן לוקח להגיע</h2><p class="mute">מדלת לדלת, כולל הליכה והמתנה. לחיצה על יעד מציגה מסלול לדוגמה.</p><div class="per" id="per" role="group" aria-label="מתי יוצאים"></div><div id="dests"></div>
 <div id="adddest"><div class="find"><input id="q2" type="text" role="combobox" aria-expanded="false" aria-controls="ql2" aria-label="הוספת יעד" placeholder="הוספת יעד: עבודה, משפחה, רחוב או תחנה" autocomplete="off"><ul id="ql2" role="listbox" hidden></ul></div></div>
 <div class="facts" id="facts"></div>
-<h2>הקווים ליד הבית</h2><p class="mute">תחנות עד 10 דקות הליכה. ״ביום חול״ היא התדירות בין 7:00 ל-19:00, ו״אחרון בשישי״ הוא עד 17:00. ״בשבת״ הוא מספר היציאות מהתחנה בין שישי 17:00 לשבת 17:00.</p><table id="lines"><thead><tr><th>קו וכיוון</th><th>ביום חול, 7:00–19:00</th><th>אחרון ביום חול</th><th>אחרון בשישי עד 17:00</th><th>בשבת</th></tr></thead><tbody></tbody></table><button id="more" hidden></button>
+<h2>הקווים ליד הבית</h2><p class="mute">תחנות עד 10 דקות הליכה. ״בשבת״: מספר היציאות משישי ב-17:00 עד שבת ב-17:00.</p><table id="lines"><thead><tr><th>קו וכיוון</th><th>ביום חול, 7:00–19:00</th><th>אחרון ביום חול</th><th>אחרון בשישי עד 17:00</th><th>בשבת</th></tr></thead><tbody></tbody></table><button id="more" hidden></button>
 <h2>השוואה בין כתובות</h2><p class="mute" id="cmph"></p><div class="scroll card"><table id="cmp"></table></div>
 <h2>מה חשוב לדעת</h2><div class="card about"><ul>
-<li id="dates">הזמנים מבוססים על לוח הזמנים המתוכנן של משרד התחבורה. האיחורים והביטולים בפועל לא נכללים.</li>
-<li>הזמן המוצג הוא חציון של 13 יציאות לאורך שעה, אחת כל 5 דקות.</li>
-<li><b>ציון אורבניות</b> מחושב לפי השיטה של Walk Score, עם המשקלים <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10001684/">שפורסמו במחקר</a>: סופר 20%, מסעדות וברים 20%, בתי קפה 13%, חנויות 13%, ובנק, בית ספר, פארק, ספרייה או חנות ספרים ומוסד תרבות, כל אחד כ-7%. עד 5 דקות הליכה מקבלים כמעט את כל הנקודות, ואחרי 30 דקות אפס. ״5 מקומות״ פירושו עד 10 דקות הליכה. זה חישוב שלנו לפי השיטה, לא ציון רשמי של Walk Score.</li>
-<li><b>ציון תחב״צ</b> מחושב לפי <a href="https://content.tfl.gov.uk/connectivity-assessment-guide.pdf">PTAL</a>, המדד של רשות התחבורה של לונדון. הוא סופר את הקווים שיוצאים בין 8:15 ל-9:15 ביום חול, ומחשב כמה זמן עובר מהדלת ועד העלייה. במקור יש גבול חד: 8 דקות הליכה לאוטובוס ו-12 לרכבת. ריככנו אותו, כדי ששני בתים סמוכים לא יקבלו ציונים רחוקים: אוטובוס או מטרונית נספרים במלואם עד 6 דקות, ופחות ככל שמתרחקים, עד 10. ברכבת, בכרמלית וברכבלית הטווח הוא 9 עד 15 דקות. תשע הרמות של PTAL הומרו לציון מ-1 עד 10. 10 הוא הרמה הגבוהה ביותר בלונדון, ולכן הוא נדיר מאוד בחיפה.</li>
-<li>PTAL בודק כמה קל לעלות על תחבורה ציבורית, ולא לאן היא מגיעה. את זמני הנסיעה רואים למטה. גם הציונים של הערב והשבת הם לידיעה, ולא חלק מהציון.</li>
-<li><b>שיפועים:</b> בשני הציונים זמן ההליכה מתארך בעליות ובירידות תלולות, לפי <a href="https://en.wikipedia.org/wiki/Tobler%27s_hiking_function">הנוסחה של טובלר</a>, בממוצע של הלוך וחזור. כך עשו גם במחקרים על <a href="https://findingspress.org/article/28107">הונג קונג</a> ועל <a href="https://shriv.github.io/Impact-of-hills-on-walking-to-playgrounds-in-Wellington">ולינגטון</a>. הגבהים מדויקים לכ-30 מטר.</li>
-<li>סופר הוא רשת מוכרת או חנות גדולה. מכולת שווה עד חצי סופר, והטוב מבין השניים נספר. זו תוספת שלנו לשיטה, כי ברחובות רבים בחיפה קונים במכולת.</li>
-<li>המקומות מגיעים מ-OpenStreetMap, שמתנדבים מעדכנים. ייתכן שחסרים בה עסקים או שמופיעים עסקים שנסגרו.</li>
-<li>״גבוה יותר מכ-X% מהכתובות״ מבוסס על מדגם של 400 כתובות בחיפה.</li>
-<li>ההליכה מחושבת לפי רחובות ומדרגות במפה, אבל בזמני הנסיעה עדיין בלי שיפועים. בעלייה תלולה היא תיקח יותר זמן.</li>
-<li>יום החול הוא יום שלישי. בלילות סוף שבוע ייתכנו קווי לילה נוספים.</li>
-<li>מחושבים רק מסלולים בתוך חיפה, נשר, טירת כרמל והקריות הקרובות. מוניות שירות לא תמיד מופיעות בנתונים.</li>
-<li>הכתובות ששמורות כאן נשארות בדפדפן הזה בלבד.</li></ul>
+<li><b>ציון אורבניות:</b> כמה סידורים אפשר לעשות ברגל, לפי <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10001684/">השיטה של Walk Score</a>. מכולת נספרת כחצי סופר. זה לא ציון רשמי שלהם.</li>
+<li><b>ציון תחב״צ:</b> כמה קל לעלות על תחבורה ציבורית בבוקר יום חול, לפי <a href="https://content.tfl.gov.uk/connectivity-assessment-guide.pdf">המדד של לונדון</a>, עם גבול הליכה מרוכך. ערב ושבת מוצגים לידיעה בלבד.</li>
+<li><b>שיפועים</b> מאריכים את ההליכה בשני הציונים, לפי <a href="https://en.wikipedia.org/wiki/Tobler%27s_hiking_function">הנוסחה של טובלר</a>. זמני הנסיעה ליעדים עדיין לא כוללים אותם.</li>
+<li id="dates">הזמנים הם לפי הלוח המתוכנן, בלי איחורים וביטולים.</li>
+<li>המקומות מגיעים ממפה שמתנדבים מעדכנים, אז ייתכן שחסרים בה עסקים.</li>
+<li>הכתובות ששמרת נשארות בדפדפן הזה בלבד.</li>
+<li><a href="https://github.com/haifabliauto/haifabliauto.github.io#readme">ההסבר המלא על השיטה</a> (באנגלית)</li></ul>
 <p>נתונים: משרד התחבורה (GTFS), מפה וכתובות: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, גבהים: SRTM ‏(NASA/USGS). לא אתר רשמי.</p></div></main>
 <script src="data.js"></script><script src="engine.js"></script><script src="places.js"></script><script src="rating.js"></script><script src="app.js"></script></body></html>

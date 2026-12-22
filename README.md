@@ -8,7 +8,7 @@
 
 - **Trip times:** the planned timetable of an ordinary Tuesday, Friday and Saturday, searched with a connection scan over a real street and stairs network. Each figure is the median of 13 departures across an hour.
 - **Transit score:** [PTAL](https://content.tfl.gov.uk/connectivity-assessment-guide.pdf), Transport for London's measure, for weekdays 08:15 to 09:15. Its nine bands become 1 to 10 (6a, the widest, takes 8 and 9). The Metronit counts as a bus, as bus rapid transit does in the UN's SDG 11.2.1. Trains, Carmelit and cable car are separate modes. One change: PTAL's walking limits (8 minutes to a bus, 12 to a train) are cliffs, so here a stop counts in full up to 6 (9) minutes and fades to nothing at 10 (15). Evening and Shabbat are shown but not scored.
-- **Urbanity score:** the Walk Score method, with the 2011 weights as [reproduced by Kim & Jin (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10001684/) and the distance curve of [Huang & Khalil (2022)](https://arxiv.org/html/2212.05192). One change: a small grocery is worth up to half a supermarket, and the better of the two counts. Not an official Walk Score. Its road network penalty is left out: it would be 0 or 1% almost everywhere in Haifa.
+- **Urbanity score:** the Walk Score method, with the 2011 weights as [reproduced by Kim & Jin (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10001684/) and the distance curve of [Huang & Khalil (2022)](https://arxiv.org/html/2212.05192). One change: a small grocery is worth up to half a supermarket, and the better of the two counts. Weights: supermarket 20%, restaurants and bars 20%, cafes 13%, shops 13%, and bank, school, park, library or bookshop, and culture about 7% each. Nearly full points up to 5 minutes' walk, none after 30. Not an official Walk Score. Its road network penalty is left out: it would be 0 or 1% almost everywhere in Haifa.
 - **Slopes:** walking times in both scores follow Tobler's hiking function, averaged over both directions and scaled to PTAL's 4.8 km/h on the flat. Stairs are never faster than 35 m a minute.
 
 ## Limits
@@ -16,6 +16,8 @@
 - Only known chains and shops of 400 m² or more count as supermarkets. Everything else sold as one on the map counts as a grocery.
 - Planned times only: no delays or cancellations.
 - Trip times ignore slopes. The two scores do include them.
+- Only trips within Haifa, Nesher, Tirat Carmel and the nearby Krayot are calculated. Shared taxis are not always in the data, and weekend nights may have extra night lines.
+- Heights are accurate to about 30 metres on the ground.
 - Places come from OpenStreetMap, so some are missing or out of date.
 - The "higher than X% of addresses" figure comes from 400 sampled addresses measured in December 2026.
 
