@@ -99,7 +99,7 @@ function render() {
 function compare() {
   $('cmph').textContent = st.saved.length ? `זמנים בדקות, ${PER[st.per][0]}. התוצאה הטובה בכל שורה מודגשת.` : 'עוד אין כתובות שמורות. חיפוש כתובת ואז ״שמירה להשוואה״ יוסיפו אותה לכאן, עד 4 כתובות.';
   if (!st.saved.length) return $('cmp').innerHTML = '';
-  const T = st.saved.map(trip), S = st.saved.map(p => summary(near(p))), rows = [['ציון תחב״צ', st.saved.map(p => transit(p).n), 1, v => v], ['ציון אורבניות', st.saved.map(p => urban(p).n), 1, v => v], ...st.dests.map((d, i) => [d.name, T.map(t => t.res[i].min == null ? null : Math.round(t.res[i].min)), -1, v => v]), ['היציאה האחרונה ביום חול', S.map(s => s.last ? s.last.last : null), 1, clock], ['יציאות בשבת', S.map(s => s.sh), 1, v => v]];
+  const T = st.saved.map(trip), S = st.saved.map(p => summary(near(p))), rows = [['ציון אורבניות', st.saved.map(p => urban(p).n), 1, v => v], ['ציון תחב״צ', st.saved.map(p => transit(p).n), 1, v => v], ...st.dests.map((d, i) => [d.name, T.map(t => t.res[i].min == null ? null : Math.round(t.res[i].min)), -1, v => v]), ['היציאה האחרונה ביום חול', S.map(s => s.last ? s.last.last : null), 1, clock], ['יציאות בשבת', S.map(s => s.sh), 1, v => v]];
   $('cmp').innerHTML = `<thead><tr><td></td>${st.saved.map((p, i) => `<th scope="col">${esc(p.name)}<br><button data-del="${i}">הסרה</button></th>`).join('')}</tr></thead><tbody>${rows.map(([n, v, dir, f]) => { const ok = v.filter(x => x != null), b = dir < 0 ? Math.min(...ok) : Math.max(...ok); return `<tr><th scope="row">${esc(n)}</th>${v.map(x => `<td class="${v.length > 1 && x === b && ok.some(y => y !== b) ? 'win' : ''}">${x == null ? 'אין' : f(x)}</td>`).join('')}</tr>`; }).join('')}</tbody>`;
 }
 
