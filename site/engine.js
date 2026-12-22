@@ -4,20 +4,22 @@ function makeEngine(D) {
   const nx = dec(D.nx, Uint16Array), ny = dec(D.ny, Uint16Array), ea = dec(D.ea, Uint32Array), eb = dec(D.eb, Uint32Array), ec = dec(D.ec, Uint8Array), ft = dec(D.foot, Uint16Array);
   const N = nx.length, M = ea.length, S = D.stops.length, FLAT = 75, STEPS = 35, INF = 1e9;
   // adjacency lists, cost in minutes
-  const head = new Uint32Array(N + 1), to = new Uint32Array(2 * M), cost = new Float32Array(2 * M);
+  const head = new Uint32Array(N + 1), to = new Uint32Array(2 * M), flat = new Float32Array(2 * M);
   for (let i = 0; i < M; i++) { head[ea[i] + 1]++; head[eb[i] + 1]++; }
   for (let i = 0; i < N; i++) head[i + 1] += head[i];
-  const at = head.slice();
-  for (let i = 0; i < M; i++) {
-    const a = ea[i], b = eb[i], m = Math.hypot(nx[a] - nx[b], ny[a] - ny[b]) / (ec[i] === 3 ? STEPS : FLAT);
-    to[at[a]] = b; cost[at[a]++] = m; to[at[b]] = a; cost[at[b]++] = m;
+  // fill the lists with f(edge, from, to, metres, kind), the same both ways
+  function costs(f, out = new Float32Array(2 * M)) {
+    const at = head.slice();
+    for (let i = 0; i < M; i++) { const a = ea[i], b = eb[i], m = f(i, a, b, Math.hypot(nx[a] - nx[b], ny[a] - ny[b]), ec[i]); to[at[a]] = b; out[at[a]++] = m; to[at[b]] = a; out[at[b]++] = m; }
+    return out;
   }
+  costs((i, a, b, m, kind) => m / (kind === 3 ? STEPS : FLAT), flat);
   const footOf = Array.from({ length: S }, () => []);
   for (let i = 0; i < ft.length; i += 3) footOf[ft[i]].push([ft[i + 1], ft[i + 2]]);
 
   function nearestNode(x, y) { let b = INF, n = 0; for (let i = 0; i < N; i++) { const d = (nx[i] - x) ** 2 + (ny[i] - y) ** 2; if (d < b) { b = d; n = i; } } return { node: n, dist: Math.sqrt(b) }; }
   // Dijkstra from many starting points; seeds = [[node, minutes]]
-  function walk(seeds, limit) {
+  function walk(seeds, limit, cost = flat) {
     const d = new Float32Array(N).fill(INF), H = [], K = [];
     const push = (n, k) => { let i = H.length; H.push(n); K.push(k); while (i) { const p = (i - 1) >> 1; if (K[p] <= k) break; H[i] = H[p]; K[i] = K[p]; i = p; } H[i] = n; K[i] = k; };
     const pop = () => { const n = H[0], k = K[0], ln = H.pop(), lk = K.pop(), L = H.length; if (L) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= L) break; if (c + 1 < L && K[c + 1] < K[c]) c++; if (K[c] >= lk) break; H[i] = H[c]; K[i] = K[c]; i = c; } H[i] = ln; K[i] = lk; } return [n, k]; };
@@ -114,12 +116,6 @@ function makeEngine(D) {
     });
   }
   // Metronit: lines 1 to 5 of its operator, on roads with their own bus lanes for much of the way
-  const isMetro = l => l[2] === 'סופרבוס' && /^[1-5]א?$/.test(l[0]), metroStops = new Set(D.pats.filter(p => isMetro(D.lines[p[0]])).flatMap(p => p[1]));
-  // raw figures behind the score: average minutes to fixed reference places (unreachable = 120) and frequent lines nearby
-  function measure(p, refs) {
-    const avg = (k, t) => { const r = travel(p, refs, k, t).res; return r.reduce((a, x) => a + Math.min(120, x.min ?? 120), 0) / r.length; };
-    let metro = 99; stopWalk(p, 10).forEach((m, s) => { if (m < metro && metroStops.has(s)) metro = m; });
-    return { metro, day: avg(0, 480), eve: avg(0, 1260), freq: new Set(nearby(p).filter(l => l.every && l.every <= 15).map(l => l.line[1] + l.line[0])).size, shab: (avg(1, 1200) + avg(2, 660)) / 2 };
-  }
-  return { measure, isMetro, N, M, nx, ny, ea, eb, ec, point, travel, nearby, walk, stopWalk, scan, INF };
+  const isMetro = l => l[2] === 'סופרבוס' && /^[1-5]א?$/.test(l[0]);
+  return { costs, departures, isMetro, N, M, nx, ny, ea, eb, ec, point, travel, nearby, walk, stopWalk, scan, INF };
 }

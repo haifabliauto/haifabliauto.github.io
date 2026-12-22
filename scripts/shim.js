@@ -1,0 +1,2 @@
+var window=globalThis; if(typeof atob==='undefined'){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';const X={};[...A].forEach((c,i)=>X[c]=i);globalThis.atob=s=>{let o=[],b=0,n=0;for(const c of s){if(!(c in X))break;b=b<<6|X[c];n+=6;if(n>=8){n-=8;o.push(String.fromCharCode(b>>n&255));b&=(1<<n)-1}}return o.join('')}}
+load('site/data.js');load('site/engine.js');load('site/places.js');load('site/rating.js');

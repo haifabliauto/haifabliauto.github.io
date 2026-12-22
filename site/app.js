@@ -49,39 +49,32 @@ const cache = new Map(), trip = p => { const k = [id(p), st.per, st.dests.map(id
 const nears = new Map(), near = p => { if (!nears.has(id(p))) nears.set(id(p), E.nearby(pt(p))); return nears.get(id(p)); };
 const summary = L => { const w = L.filter(l => l.last != null).sort((a, b) => b.last - a.last)[0], s = L.filter(l => l.shabbat); return { walk: L.length ? Math.min(...L.map(l => l.walk)) : null, last: w, sh: s.reduce((a, l) => a + l.shabbat, 0), shl: [...new Set(s.map(l => badge(l.line)))], often: new Set(L.filter(l => l.every && l.every <= 15).map(l => l.line[1] + l.line[0])).size }; };
 
-// ---- scores. Transit always uses the same seven reference places, so addresses stay comparable
-const refs = PRE.map(p => E.point(p.x, p.y)), V = makeUrban(window.URBAN, E), memo = f => { const c = new Map(); return p => { if (!c.has(id(p))) c.set(id(p), f(p)); return c.get(id(p)); }; };
-const transit = memo(p => { const m = E.measure(pt(p), refs); return { m, ...TRANSIT.of(m) }; });
-const urban = memo(p => { const u = V.measure(pt(p)), m = { ...u, eat: Math.sqrt(u.food), life: Math.sqrt(u.street) }; return { m, ...URBANITY.of(m) }; });
-const mins = v => { v = Math.max(1, Math.round(v)); return v === 1 ? 'דקה' : v + ' דק׳'; }, slope = q => Math.abs(q.up) < 8 ? '' : `, ${q.up > 0 ? 'בעלייה' : 'בירידה'} של ${Math.round(Math.abs(q.up))} מ׳`;
-const CARDS = {
-  score: { title: 'ציון תחב״צ', S: TRANSIT, get: transit,
-    band: [[9, 'מצוין לחיים בלי אוטו', 'אפשר לנהל כאן את רוב היום-יום בלי אוטו ובלי הרבה תכנון.'], [7, 'מתאים לחיים בלי אוטו', 'רוב הנסיעות נוחות, ומדי פעם צריך לתכנן מראש.'], [5, 'אפשרי, עם פשרות', 'אפשר להסתדר בלי אוטו, אבל חלק מהנסיעות ידרשו זמן ותכנון.'], [3, 'מאתגר בלי אוטו', 'הרבה נסיעות יהיו ארוכות או תלויות בלוח הזמנים, וכדאי לבדוק היטב את המסלולים הקבועים שלך.'], [0, 'קשה מאוד בלי אוטו', 'בלי אוטו, מונית או אופניים יהיה קשה להתנהל מכאן ביום-יום.']],
-    part: { day: ['יום חול', m => mins(m.day) + ' בממוצע'], freq: ['קווים תדירים', m => m.freq ? m.freq + (m.metro <= 10 ? ', כולל מטרונית' : '') : 'אין'], shab: ['שבת', m => m.shab >= 119 ? 'כמעט אין' : mins(m.shab) + ' בממוצע'], eve: ['ערב', m => m.eve >= 119 ? 'כמעט אין' : mins(m.eve) + ' בממוצע'] },
-    why: {
-      day: (m, g) => `${g ? 'הנסיעות ביום חול קצרות' : 'הנסיעות ביום חול ארוכות יחסית'}, בממוצע ${Math.round(m.day)} דק׳ ליעדים מרכזיים בעיר`,
-      eve: (m, g) => m.eve >= 119 ? 'בערב כמעט אין איך להגיע ליעדים המרכזיים' : `${g ? 'הנסיעות בערב קצרות יחסית' : 'בערב הנסיעות מתארכות'}, בממוצע ${Math.round(m.eve)} דק׳`,
-      freq: (m, g) => m.freq === 0 ? 'אין במרחק הליכה קו שעובר כל 15 דקות' : m.freq === 1 ? 'יש במרחק הליכה רק קו אחד שעובר כל 15 דקות או פחות' : `יש במרחק הליכה ${g ? '' : 'רק '}${m.freq} קווים שעוברים כל 15 דקות או פחות`,
-      shab: (m, g) => m.shab >= 119 ? 'בשבת כמעט אין נסיעות אפשריות' : g ? 'יחסית לחיפה, יש כאן שירות טוב בשבת' : 'בשבת השירות מצומצם, והנסיעות ארוכות יותר מביום חול' } },
-  urb: { title: 'ציון אורבניות', S: URBANITY, get: urban,
-    band: [[9, 'כמעט הכול במרחק הליכה', 'אפשר לצאת מהבית ולסדר ברגל כמעט כל מה שצריך, וגם לבלות.'], [7, 'שכונה הליכתית', 'רוב הדברים היומיומיים נמצאים במרחק הליכה נוח.'], [5, 'הליכתי חלקית', 'חלק מהדברים קרובים, ולאחרים צריך ללכת יותר או לנסוע.'], [3, 'מעט דברים בסביבה', 'לרוב הסידורים והבילויים צריך לצאת מהשכונה.'], [0, 'כמעט הכול רחוק', 'כמעט לכל דבר צריך לנסוע או ללכת הרבה.']],
-    part: { life: ['רחוב חי', m => m.street ? m.street === 1 ? 'עסק אחד ברחוב' : m.street + ' עסקים ברחוב' : 'אין עסקים ברחוב'], eat: ['אוכל ובילוי', m => m.food ? m.food === 1 ? 'מקום אחד' : m.food + ' מקומות' : 'לא נמצא'], super: ['סופר', m => m.shop ? mins(m.shop.min) + slope(m.shop) : 'לא נמצא'], mini: ['מכולת', m => m.small ? mins(m.small.min) + slope(m.small) : 'לא נמצא'], climb: ['שיפוע', m => `כ-${Math.round(m.climb)} מ׳`], svc: ['שירותים', m => `${m.svc} מתוך 6 סוגים`], green: ['פארק, טיילת או ים', m => m.green >= 30 ? 'לא נמצא' : mins(m.green)], bike: ['שביל אופניים', m => m.bike >= 45 ? 'לא נמצא' : mins(m.bike)] },
-    why: {
-      life: (m, g) => g ? `יש רחובות חיים, עם ${m.street} חנויות ובתי עסק עד 10 דקות הליכה` : m.street < 5 ? 'כמעט אין חנויות או בתי קפה לאורך הרחובות' : `יש רק ${m.street} חנויות ובתי עסק לאורך הרחובות בסביבה`,
-      eat: (m, g) => m.food === 0 ? 'לא נמצאו בתי קפה, מסעדות או ברים עד 10 דקות הליכה' : m.food === 1 ? 'נמצא רק מקום אחד לאכול או לשתות בו עד 10 דקות הליכה' : `יש ${g ? '' : 'רק '}${m.food} בתי קפה, מסעדות וברים עד 10 דקות הליכה`,
-      super: m => !m.shop ? 'לא נמצא סופר עד חצי שעה הליכה' : `${m.shop.name ? 'הסופר הקרוב, ' + m.shop.name + ',' : 'הסופר הקרוב'} נמצא במרחק ${mins(m.shop.min)} הליכה${slope(m.shop)}`,
-      mini: (m, g) => g ? 'יש חנות מזון קרובה לקניות קטנות' : 'אין מכולת או סופר ממש קרובים',
-      climb: (m, g) => g ? 'הסביבה הקרובה נוחה להליכה, בלי עליות קשות' : `האזור תלול: אחרי כ-6 דקות הליכה כבר עולים או יורדים בממוצע ${Math.round(m.climb)} מ׳`,
-      svc: (m, g) => `${g ? 'רוב השירותים היומיומיים קרובים' : 'חסרים שירותים בסביבה'} (${m.svc} מתוך 6 סוגים)`,
-      green: (m, g) => m.green >= 30 ? 'לא נמצא מקום פתוח קרוב' : `${g ? 'יש פארק, טיילת או חוף' : 'הפארק או הטיילת הקרובים'} במרחק ${mins(m.green)} הליכה`,
-      bike: (m, g) => g ? `יש שביל אופניים במרחק ${mins(m.bike)} הליכה` : 'אין שביל אופניים קרוב' } }
-};
-function drawCard(el, p) {
-  const c = CARDS[el], s = c.get(p), b = c.band.find(b => s.n >= b[0]), K = Object.keys(c.part), w = k => c.S.parts[k][2];
-  const good = K.filter(k => s.parts[k] >= 6).sort((x, y) => w(y) * s.parts[y] - w(x) * s.parts[x]), bad = K.filter(k => s.parts[k] < 6).sort((x, y) => w(y) * (10 - s.parts[y]) - w(x) * (10 - s.parts[x]));
-  const G = k => c.why[k](s.m, true), B = k => c.why[k](s.m, false), why = good.length && bad.length ? `מה עוזר: ${G(good[0])}. מה מוריד: ${B(bad[0])}.` : good.length ? good.slice(0, 2).map(G).join('. ') + '.' : bad.slice(0, 2).map(B).join('. ') + '.';
+// ---- ratings
+const R = makeRating(D, window.PLACES, E), memo = f => { const c = new Map(); return p => { if (!c.has(id(p))) c.set(id(p), f(pt(p))); return c.get(id(p)); }; };
+const transit = memo(R.transit), urban = memo(R.walk), mins = v => { v = Math.max(1, Math.round(v)); return v === 1 ? 'דקה' : v + ' דק׳'; };
+const level = (L, n) => L.find(b => n >= b[0]), list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ו' + a.at(-1);
+const PTAL = [[8, 'נגישות מצוינת', 'הרבה קווים תדירים קרובים, ואפשר לצאת כמעט בלי לתכנן.'], [7, 'נגישות טובה מאוד', 'יש מבחר טוב של קווים קרובים.'], [6, 'נגישות טובה', 'לרוב לא מחכים הרבה, אבל המבחר מוגבל יותר.'], [5, 'נגישות בינונית', 'יש קווים קרובים, אבל כדאי לבדוק מתי הם יוצאים.'], [4, 'נגישות חלשה', 'יש מעט קווים, או שמחכים להם הרבה.'], [0, 'נגישות חלשה מאוד', 'כמעט אין קווים תדירים במרחק הליכה.']];
+const WALK = [[9, 'כמעט הכול ברגל', 'את הסידורים היומיומיים אפשר לעשות ברגל.'], [7, 'הליכתי מאוד', 'את רוב הסידורים אפשר לעשות ברגל.'], [5, 'הליכתי חלקית', 'חלק מהסידורים אפשר לעשות ברגל.'], [3, 'רוב הסידורים בנסיעה', 'רק מעט דברים נמצאים במרחק הליכה נוח.'], [0, 'כמעט הכול בנסיעה', 'כמעט לכל סידור צריך לנסוע או ללכת הרבה.']];
+const TYPES = { g: ['סופר', 'סופר'], r: ['מסעדות וברים', 'מסעדות'], c: ['בתי קפה', 'בתי קפה'], s: ['חנויות', 'חנויות'], b: ['בנק', 'בנק'], e: ['בית ספר', 'בית ספר'], park: ['פארק, טיילת או ים', 'פארק'], k: ['ספרייה או ספרים', 'ספרייה'], n: ['תרבות', 'תרבות'] }, MANY = 'rcs';
+const row = (name, text, v) => `<div><dt>${name}</dt><dd>${esc(text)}${v == null ? '' : `<i role="img" aria-label="${Math.round(v)} מתוך 10" style="--w:${Math.max(3, v * 10)}%"></i>`}</dd></div>`;
+function card(el, title, s, b, text, rows) {
   const rank = s.better >= 99 ? 'מהציונים הגבוהים בעיר' : s.better <= 1 ? 'מהציונים הנמוכים בעיר' : `גבוה יותר מכ-${s.better}% מהכתובות בחיפה`;
-  $(el).innerHTML = `<h2>${c.title}</h2><div class="big"><div class="num">${s.n}</div><div><h3>${b[1]}</h3><span>מתוך 10, ${rank}</span></div></div><p>${b[2]} ${esc(why)}</p><dl>${K.map(k => `<div><dt>${c.part[k][0]}</dt><dd>${esc(c.part[k][1](s.m))}<i role="img" aria-label="${Math.round(s.parts[k])} מתוך 10" style="--w:${Math.max(3, s.parts[k] * 10)}%"></i></dd></div>`).join('')}</dl>`;
+  $(el).innerHTML = `<h2>${title}</h2><div class="big"><div class="num">${s.n}</div><div><h3>${b[1]}</h3><span>מתוך 10, ${rank}</span></div></div><p>${esc([b[2], ...text].join(' '))}</p><dl>${rows.join('')}</dl>`;
+}
+function drawTransit(p) {
+  const s = transit(p), q = s.routes[0], n = s.routes.length, of = t => `${t.n} מתוך 10`, T = [];
+  if (!q) T.push('לא נמצאו קווים במרחק הליכה בשעת הבוקר.');
+  else T.push(`${n === 1 ? 'קו אחד יוצא' : n + ' קווים יוצאים'} בבוקר ממרחק הליכה${s.routes.some(r => E.isMetro(r.line)) ? ', כולל מטרונית' : ''}. הכי נוח: ${KIND[q.line[1]] || E.isMetro(q.line) ? badge(q.line) : 'קו ' + q.line[0]}, כ-${mins(q.total)} מהדלת ועד העלייה, כולל המתנה.`);
+  if (s.n - s.sat.n >= 3) T.push('בשבת השירות חלש בהרבה.');
+  card('score', 'ציון תחב״צ', s, level(PTAL, s.n), T, [['בוקר יום חול', s], ['ערב', s.eve], ['ליל שבת', s.fri], ['שבת בבוקר', s.sat]].map(([k, t]) => row(k, of(t), t.n)));
+}
+function drawWalk(p) {
+  const s = urban(p), K = Object.keys(TYPES), W = { g: 3, r: 3, c: 2, s: 2 }, w = k => W[k] || 1, name = k => TYPES[k][1], T = [];
+  const good = K.filter(k => s.parts[k] >= 8).sort((a, b) => w(b) - w(a)).slice(0, 3), bad = K.filter(k => s.parts[k] < 5).sort((a, b) => w(b) * (10 - s.parts[b]) - w(a) * (10 - s.parts[a])).slice(0, 3);
+  if (good.length) T.push(`קרובים לבית: ${list(good.map(name))}.`); if (bad.length) T.push(`רחוקים או חסרים: ${list(bad.map(name))}.`);
+  if (s.nFlat > s.n) T.push(`בלי השיפועים הציון היה ${s.nFlat}.`);
+  const text = k => { const L = s.near[k]; if (!L) return 'לא נמצא'; const c = MANY.includes(k) ? L.filter(q => q.min <= 10).length : 0; return c > 1 ? `${c} מקומות` : mins(L[0].min); };
+  card('urb', 'ציון אורבניות', s, level(WALK, s.n), T, [...K.map(k => row(TYPES[k][0], text(k), s.parts[k])), row('מכולת (לא בציון)', s.near.m ? mins(s.near.m[0].min) : 'לא נמצא')]);
 }
 
 // ---- panels
@@ -101,7 +94,7 @@ function render() {
   $('lines').tBodies[0].innerHTML = (all ? LL : LL.slice(0, 10)).map(row).join('') || '<tr><td colspan="5">אין תחנות במרחק 10 דקות הליכה.</td></tr>';
   $('more').hidden = LL.length <= 10; $('more').textContent = all ? 'להציג פחות' : `להציג את כל ${LL.length} הקווים`;
   const has = st.saved.some(p => id(p) === id(H)); $('save').disabled = has || st.saved.length >= 4; $('save').textContent = has ? 'נשמר להשוואה' : st.saved.length >= 4 ? 'אפשר לשמור עד 4' : 'שמירה להשוואה';
-  drawCard('score', H); drawCard('urb', H); compare(); paint();
+  drawTransit(H); drawWalk(H); compare(); paint();
 }
 function compare() {
   $('cmph').textContent = st.saved.length ? `זמנים בדקות, ${PER[st.per][0]}. התוצאה הטובה בכל שורה מודגשת.` : 'עוד אין כתובות שמורות. חיפוש כתובת ואז ״שמירה להשוואה״ יוסיפו אותה לכאן, עד 4 כתובות.';

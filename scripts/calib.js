@@ -1,7 +1,5 @@
-var window=globalThis; if(typeof atob==='undefined'){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';const X={};[...A].forEach((c,i)=>X[c]=i);globalThis.atob=s=>{let o=[],b=0,n=0;for(const c of s){if(!(c in X))break;b=b<<6|X[c];n+=6;if(n>=8){n-=8;o.push(String.fromCharCode(b>>n&255));b&=(1<<n)-1}}return o.join('')}}
-load('site/data.js');load('site/engine.js');
-const E=makeEngine(DATA),D=DATA,c=k=>{const s=D.stops.find(s=>s[5]===k);return [s[1],s[2]]},pl=(L,n)=>{const p=L.find(p=>p[0].startsWith(n));return [p[1],p[2]]};
-const refs=[c('41511'),c('40311'),c('17300'),c('42659'),c('41533'),c('47529'),pl(D.hoods,'מרכז הכרמל')].map(p=>E.point(...p));
-const H=[];for(const a of D.addr)if(a[1]==='חיפה')for(const h in a[4])H.push([a[0]+' '+h,...a[4][h]]);
-const part=+arguments[0],n=400,out=[];for(let i=part;i<n;i+=4){const h=H[Math.floor(i*H.length/n)];out.push({n:h[0],...E.measure(E.point(h[1],h[2]),refs)})}
+// ratings of 400 Haifa addresses, a quarter per run: calib.js -- 0..3
+load('scripts/shim.js');
+const E=makeEngine(DATA),R=makeRating(DATA,PLACES,E),H=[];for(const a of DATA.addr)if(a[1]==='חיפה')for(const h in a[4])H.push([a[0]+' '+h,...a[4][h]]);
+const out=[];for(let i=+arguments[0];i<400;i+=4){const h=H[Math.floor(i*H.length/400)],p=E.point(h[1],h[2]),t=R.transit(p),w=R.walk(p);out.push({name:h[0],ai:t.ai,n:t.n,eve:t.eve.ai,fri:t.fri.ai,sat:t.sat.ai,walk:w.score,wn:w.n,flat:w.flat,parts:w.parts})}
 print(JSON.stringify(out));

@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as t:
     a,b=load(live),load(new)
     app=(root/'site/app.js').read_text(encoding='utf-8'); codes=set(re.findall(r"code\('(\d+)'\)",app)); have={s[5] for s in b['stops']}
     problems=[]
-    if a['nx']!=b['nx'] or a['ny']!=b['ny']: problems.append('walking network changed: run urban.py too, or places.js will not match')
+    if a['nx']!=b['nx'] or a['ny']!=b['ny']: problems.append('walking network changed: run places.py too, or places.js will not match')
     for k in('stops','trips'):
         if not .7<len(b[k])/len(a[k])<1.4: problems.append(f'{k}: {len(a[k])} before, {len(b[k])} now')
     for i in range(3):
