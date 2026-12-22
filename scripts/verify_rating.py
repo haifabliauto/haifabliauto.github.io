@@ -15,7 +15,7 @@ for p,o,s,mask in D['trips']:
     for i,q in enumerate(st):
         if int(fl[i])&1 and 495<=t<555: ride[q][mode,L[1]+L[0] if mode=='bus' else mode]+=1
         if i<len(D['profs'][o]): t+=D['profs'][o][i]
-W=dict(g=[3],r=[.75,.45,.25,.25,.225,.225,.225,.225,.2,.2],s=[.5,.45,.4,.35,.3],c=[1.25,.75],b=[1],park=[1],e=[1],k=[1],n=[1])
+W=dict(g=[3],r=[.75,.45,.25,.25,.225,.225,.225,.225,.2,.2],s=[.5,.45,.4,.35,.3],c=[1.25,.75],b=[.5],park=[1],e=[.5],k=[.5],n=[1])
 def curve(m):
     d=m*80
     return 1-.05*d/400 if d<=400 else .95-.85*(d-400)/1400 if d<=1800 else max(0,.1-.1*(d-1800)/600)
@@ -39,7 +39,7 @@ for r in R:
     for k,_,q,o in P['poi']: N[k].append(d.get(q,99)+o/80)
     N['park']=[min(d.get(q,99) for q in P['green'])]
     top=lambda k:curve(min(N[k],default=99))
-    ws=(3*max(top('g'),top('m')/2)+sum(w*curve(m) for k,ws_ in W.items() if k!='g' for w,m in zip(ws_,sorted(N[k]))))/15*100
+    ws=(3*max(top('g'),top('m')/2)+sum(w*curve(m) for k,ws_ in W.items() if k!='g' for w,m in zip(ws_,sorted(N[k]))))/13.5*100
     ok=abs(ai-r['ai'])<.05 and abs(ws-r['walk'])<.1; bad+=not ok
     if not ok: print(r['name'],round(ai,2),round(r['ai'],2),round(ws,2),round(r['walk'],2))
 print('checked',len(R),'bad',bad)

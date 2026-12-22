@@ -35,8 +35,9 @@ function makeRating(D, P, E) {
   const BANDS = [[0, '0', 1], [2.5, '1a', 2], [5, '1b', 3], [10, '2', 4], [15, '3', 5], [20, '4', 6], [25, '5', 7], [32.5, '6a', 8], [40, '6a', 9], [Infinity, '6b', 10]];
   const band = ai => { const q = BANDS.find(q => ai <= q[0]); return { ptal: q[1], n: q[2] }; };
 
-  // ---- Walk Score method: type > weight of the nearest place, the second nearest, and so on. They add up to 15.
-  const TYPES = { g: [3], r: [.75, .45, .25, .25, .225, .225, .225, .225, .2, .2], s: [.5, .45, .4, .35, .3], c: [1.25, .75], b: [1], park: [1], e: [1], k: [1], n: [1] };
+  // ---- Walk Score method: type > weight of the nearest place, the second nearest, and so on. 
+  // The original gives bank, school and library 1 each; they get half here, because the site is aimed at young adults.
+  const TYPES = { g: [3], r: [.75, .45, .25, .25, .225, .225, .225, .225, .2, .2], s: [.5, .45, .4, .35, .3], c: [1.25, .75], b: [.5], park: [1], e: [.5], k: [.5], n: [1] }, TOTAL = Object.values(TYPES).flat().reduce((a, x) => a + x); // 13.5
   // share of the points by minutes on the flat: 400 m, 1,800 m and 2,400 m
   const CURVE = [[0, 1], [5, .95], [22.5, .1], [30, 0]];
   const share = m => { for (let i = 1; i < CURVE.length; i++) if (m <= CURVE[i][0]) { const [a, x] = CURVE[i - 1], [c, y] = CURVE[i]; return x + (y - x) * (m - a) / (c - a); } return 0; };
@@ -47,7 +48,7 @@ function makeRating(D, P, E) {
     // our one change to the method: a small grocery is worth up to half a supermarket, and the better of the two counts
     const shop = { g: share(near.g?.[0].min ?? 99), m: share(near.m?.[0].min ?? 99) / 2 }, parts = {}; let score = 0;
     for (const k in TYPES) { const W = TYPES[k], got = k === 'g' ? 3 * Math.max(shop.g, shop.m) : W.reduce((t, x, i) => t + (near[k]?.[i] ? x * share(near[k][i].min) : 0), 0); parts[k] = got / W.reduce((a, x) => a + x) * 10; score += got; }
-    return { score: score / 15 * 100, parts, near, shop };
+    return { score: score / TOTAL * 100, parts, near, shop };
   }
 
   const ten = v => Math.max(1, Math.min(10, Math.round(v / 10)));

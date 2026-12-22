@@ -69,7 +69,7 @@ function drawTransit(p) {
   card('score', 'ציון תחב״צ', s, level(PTAL, s.n), T, [['בוקר יום חול', s], ['ערב', s.eve], ['ליל שבת', s.fri], ['שבת בבוקר', s.sat]].map(([k, t]) => row(k, of(t), t.n)));
 }
 function drawWalk(p) {
-  const s = urban(p), K = Object.keys(TYPES), W = { g: 3, r: 3, c: 2, s: 2 }, w = k => W[k] || 1, name = k => TYPES[k][1], T = [];
+  const s = urban(p), K = Object.keys(TYPES), W = { g: 3, r: 3, c: 2, s: 2, b: .5, e: .5, k: .5 }, w = k => W[k] || 1, name = k => TYPES[k][1], T = [];
   const good = K.filter(k => s.parts[k] >= 8).sort((a, b) => w(b) - w(a)).slice(0, 3), bad = K.filter(k => s.parts[k] < 5).sort((a, b) => w(b) * (10 - s.parts[b]) - w(a) * (10 - s.parts[a])).slice(0, 3);
   if (good.length) T.push(`קרובים לבית: ${list(good.map(name))}.`); if (bad.length) T.push(`רחוקים או חסרים: ${list(bad.map(name))}.`);
   if (s.nFlat > s.n) T.push(`בלי השיפועים הציון היה ${s.nFlat}.`);
