@@ -40,6 +40,7 @@ for r in R:
     N['park']=[min(d.get(q,99) for q in P['green'])]
     top=lambda k:curve(min(N[k],default=99))
     ws=(3*max(top('g'),top('m')/2)+sum(w*curve(m) for k,ws_ in W.items() if k!='g' for w,m in zip(ws_,sorted(N[k]))))/13.5*100
-    ok=abs(ai-r['ai'])<.05 and abs(ws-r['walk'])<.1; bad+=not ok
+    ten=lambda k,v:(lambda q:max(1,min(10,math.floor(2.5+8*(v-q[5])/(q[95]-q[5])))))(P['rank'][k])
+    ok=abs(ai-r['ai'])<.05 and abs(ws-r['walk'])<.1 and ten('transit',r['ai'])==r['n'] and ten('walk',r['walk'])==r['wn']; bad+=not ok
     if not ok: print(r['name'],round(ai,2),round(r['ai'],2),round(ws,2),round(r['walk'],2))
 print('checked',len(R),'bad',bad)

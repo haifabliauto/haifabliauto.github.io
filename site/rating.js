@@ -31,9 +31,11 @@ function makeRating(D, P, E) {
     for (const m in best) { const v = Object.values(best[m]).sort((a, b) => b.edf - a.edf); v.forEach((r, i) => ai += r.edf * (i ? .5 : 1)); routes.push(...v); }
     return { ai, routes: routes.sort((a, b) => b.edf - a.edf), ...band(ai) };
   }
-  // the nine PTAL bands as 1 to 10; 6a, the widest, takes two numbers
-  const BANDS = [[0, '0', 1], [2.5, '1a', 2], [5, '1b', 3], [10, '2', 4], [15, '3', 5], [20, '4', 6], [25, '5', 7], [32.5, '6a', 8], [40, '6a', 9], [Infinity, '6b', 10]];
-  const band = ai => { const q = BANDS.find(q => ai <= q[0]); return { ptal: q[1], n: q[2] }; };
+  // Both ratings are stretched to Haifa's own range: the address at the 5th percentile of 400 sampled ones gets 2,
+  // the one at the 95th gets 10, and the rest fall on a straight line. PTAL's own band is kept alongside.
+  const scale = (k, v) => { const lo = P.rank[k][5], hi = P.rank[k][95]; return Math.max(1, Math.min(10, Math.round(2 + 8 * (v - lo) / (hi - lo)))); };
+  const BANDS = [[0, '0'], [2.5, '1a'], [5, '1b'], [10, '2'], [15, '3'], [20, '4'], [25, '5'], [40, '6a'], [Infinity, '6b']];
+  const band = ai => ({ ptal: BANDS.find(q => ai <= q[0])[1], n: scale('transit', ai) });
 
   // ---- Walk Score method: type > weight of the nearest place, the second nearest, and so on. 
   // The original gives bank, school and library 1 each; they get half here, because the site is aimed at young adults.
@@ -51,9 +53,8 @@ function makeRating(D, P, E) {
     return { score: score / TOTAL * 100, parts, near, shop };
   }
 
-  const ten = v => Math.max(1, Math.min(10, Math.round(v / 10)));
   const transit = p => { const w = reach(p, HILLS), am = ptal(w, 0, 495); return { ...am, raw: am.ai, eve: ptal(w, 0, 1260), fri: ptal(w, 1, 1200), sat: ptal(w, 2, 660), better: rank('transit', am.ai) }; };
-  const walk = p => { const h = el[p.node] / 10, a = places(reach(p, HILLS)), f = places(reach(p, PLAIN)); return { ...a, raw: a.score, n: ten(a.score), flat: f.score, nFlat: ten(f.score), h, better: rank('walk', a.score) }; };
-  const rank = (k, v) => P.rank ? P.rank[k].filter(c => c < v).length : 0;
+  const walk = p => { const h = el[p.node] / 10, a = places(reach(p, HILLS)), f = places(reach(p, PLAIN)); return { ...a, raw: a.score, n: scale('walk', a.score), flat: f.score, nFlat: scale('walk', f.score), h, better: rank('walk', a.score) }; };
+  const rank = (k, v) => P.rank[k].filter(c => c < v).length;
   return { transit, walk };
 }
